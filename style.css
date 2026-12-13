@@ -238,12 +238,13 @@ body.on-title .top, body.on-title .foot { display: none; }
 .inav .btn { min-width: 130px; }
 @media (max-width: 760px) { .ivis { height: 38vh; min-height: 200px; } .intro { min-height: calc(100vh - 44px); min-height: calc(100svh - 44px); } .inav { margin-top: auto; } }
 
-/* casa de revisão */
-.lrev { margin-top: 3px; padding: 2px 8px; border-radius: 6px; background: #FFD45C; color: #2B1A00; font-size: 12px; font-weight: 800; }
-.rvcard { display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; border-radius: 14px; background: #FFF6E2; border: 2px solid #C9973B; color: var(--ink); }
-.rvcard.due { box-shadow: 0 0 0 3px rgba(255, 212, 92, 0.45); animation: gl 1.8s ease-in-out infinite; }
-.rvcard svg { flex: none; }
-.rvcard p { margin: 0 0 6px; font-size: 14px; line-height: 20px; }
-.rv-k { font-size: 12px !important; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: #7A5000; }
-.rv-t { font-family: 'Cinzel', serif; font-weight: 900; font-size: 18px !important; line-height: 22px !important; color: var(--navy); }
-.rv-d { font-size: 12px !important; font-weight: 800; color: var(--ok); margin-top: 6px !important; }
+/* fase bônus e pontos */
+.pts { display: inline-flex; align-items: center; gap: 4px; font-size: 14px; color: #FCE3A2; }
+.pts b { color: #FFD45C; }
+.node.bn { background: #FFF3C4; color: #B07800; border-color: #E2B04A; }
+.nrow.bonus.now .node { background: #FFE8A0; }
+.nrow.bonus.done .node { color: #5A3A00; }
+.x2 { position: absolute; right: -6px; top: -6px; padding: 1px 6px; border-radius: 8px; background: #C8432E; color: #fff; font-size: 13px; font-weight: 800; border: 2px solid #fff; }
+.bnote { margin: 0 0 12px; padding: 10px 14px; border-radius: 10px; background: #FFF3C4; border: 2px solid #E2B04A; font-size: 14px; line-height: 20px; }
+.brand, .prog, .pts { white-space: nowrap; }
+@media (max-width: 400px) { .brand { font-size: 15px; } .top { gap: 5px; } .top .btn { padding: 6px 8px; } }

@@ -58,9 +58,11 @@ Os nomes dos reinos e das fases ficam no próprio `data.js` (campo `W`).
 
 Em `config.js`, `NOTA_CORTE_CASTELO: 3` exige 3 acertos nas 4 etapas. Quando o Angoff terminar, troque pelo valor do painel. Hoje o valor é o mesmo para todos os castelos.
 
-## Casa de Revisão
+## Fase bônus e pontos
 
-Cada equívoco em que a pessoa cai (em questão ou castelo) entra na Casa de Revisão do reino. Ele volta como questão de revisão depois de 10 minutos, 1 dia, 3 dias e 7 dias; cada acerto passa ao intervalo seguinte e cada erro volta ao primeiro. Depois de 4 acertos espaçados, o equívoco é considerado superado. É opcional e não trava o avanço. Os intervalos ficam em `config.js` (`REVISAO_INTERVALOS_MIN`).
+Antes de cada castelo há uma **fase bônus de revisão** com 5 questões sobre os equívocos acumulados até aquele reino (os mais frequentes primeiro; só questões de reinos já percorridos). Se faltarem equívocos, completa com questões do próprio reino. Equívoco acertado no bônus é considerado superado e sai da fila; errar de novo o traz de volta.
+
+**Pontos:** 10 por questão certa (fases e bônus) e 25 por etapa certa no castelo, somados quando o castelo é vencido. Gabaritar o bônus dobra os pontos do castelo. **Os pontos não mudam a aprovação**: o castelo continua exigindo a nota de corte de `config.js`.
 
 ## Coleta de respostas para a análise de itens (opcional)
 
