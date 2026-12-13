@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jornada da Dor</title>
+<meta name="claude:search" content="Jogo sério de formação em dor para estudantes e fisioterapeutas. A pessoa percorre um mapa 3D de reinos-ilha, responde questões de múltipla escolha com retorno sobre o erro, passa por estações de estudo e vence castelos com casos clínicos. Estilo de mapa de jogo de estratégia e fantasia, com tela inicial de arcade.">
+<meta name="description" content="Jogo sério para formação em dor baseado no currículo de dor para fisioterapia: questões com retorno, estações de estudo e leituras recomendadas.">
+<meta name="theme-color" content="#0B1424">
+<link rel="icon" href="img/neurinho.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#app">Ir para o conteúdo</a>
+<header class="top">
+  <button class="brand" data-act="geral" aria-label="Jornada da Dor: ir ao mapa geral">Jornada da Dor</button>
+  <span class="prog" aria-live="polite"><b id="doneCount">0</b>/<span id="totalCount">32</span> <span class="hide-s">fases dominadas</span><span class="show-s">fases</span></span>
+  <span class="grow"></span>
+  <button class="btn gold" data-act="geral" id="btnMapa">Mapa</button>
+  <button class="btn peach" data-act="report"><span class="hide-s">Minhas lacunas</span><span class="show-s">Lacunas</span></button>
+  <button class="btn ghost" data-act="menu" aria-haspopup="dialog" aria-label="Mais opções">&#8942;</button>
+</header>
+<main id="app" tabindex="-1"></main>
+<div id="modal" class="modal" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+    <div id="mbody"></div>
+  </div>
+</div>
+<footer class="foot">Versão piloto · conteúdo em revisão clínica · o progresso fica salvo neste navegador</footer>
+<script src="config.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
