@@ -248,3 +248,15 @@ body.on-title .top, body.on-title .foot { display: none; }
 .bnote { margin: 0 0 12px; padding: 10px 14px; border-radius: 10px; background: #FFF3C4; border: 2px solid #E2B04A; font-size: 14px; line-height: 20px; }
 .brand, .prog, .pts { white-space: nowrap; }
 @media (max-width: 400px) { .brand { font-size: 15px; } .top { gap: 5px; } .top .btn { padding: 6px 8px; } }
+/* telas baixas no computador: rótulos compactos */
+@media (min-width: 761px) and (max-height: 900px) {
+  .mapwrap.desk .lbl { padding: 5px 10px 6px; max-width: 250px; }
+  .mapwrap.desk .lname { font-size: 14px; line-height: 18px; }
+  .mapwrap.desk .lsub { display: none; }
+  .mapwrap.desk .lst { font-size: 11px; line-height: 14px; }
+  .mapwrap.desk .badge { font-size: 10px; padding: 1px 6px; }
+  .mapwrap.desk .legend { display: none; }
+}
+@media (min-width: 761px) and (max-height: 700px) {
+  .mapwrap.desk .lst { display: none; }
+}
