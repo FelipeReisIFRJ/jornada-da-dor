@@ -215,3 +215,25 @@ body.on-title .top, body.on-title .foot { display: none; }
 .cr-n { font-family: 'Cinzel', serif; font-weight: 900; font-size: 26px; margin: 6px 0 2px !important; color: var(--navy); }
 .cr-g { font-size: 17px; font-weight: 800; color: var(--no); }
 @media (max-height: 700px) and (min-width: 761px) { .emblem { width: 220px; } .l2 { font-size: 96px; } .l1 { font-size: 68px; } }
+
+/* como jogar */
+.intro { display: flex; flex-direction: column; }
+.intro .mhead { align-items: center; }
+.skipbtn { min-height: 44px; padding: 6px 14px; background: none; border: 0; color: var(--navy); font-weight: 800; font-size: 15px; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.ivis { height: 220px; margin: 8px 0 14px; border-radius: 16px; overflow: hidden; background: linear-gradient(180deg, #16233D, #0B1424); display: flex; align-items: center; justify-content: center; border: 2px solid var(--gold); }
+.ivis > img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.iv-trail { display: flex; align-items: center; }
+.iv-trail i { width: 44px; height: 10px; background: repeating-linear-gradient(90deg, #E9CF94 0 10px, rgba(233, 207, 148, 0.35) 10px 16px); }
+.iv-trail .n { width: 72px; height: 72px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 18px; background: #FFFDF7; color: #4B33A8; border: 5px solid #6A4BD6; }
+.iv-trail .n.dn { background: #FFD45C; border-color: #8A5A00; color: #5A3A00; box-shadow: 0 0 16px rgba(255, 212, 92, 0.85); }
+.iv-trail .n.now { animation: pulse 1.4s ease-in-out infinite; }
+.iv-trail .n.lk { background: #3A4558; border-color: #59667A; color: #9AA6B8; }
+.iv-study { display: flex; align-items: flex-end; gap: 6px; }
+.iv-study img { width: 150px; animation: bob 2.6s ease-in-out infinite; }
+.iv-study svg { margin-bottom: 18px; }
+.idots { display: flex; gap: 8px; justify-content: center; margin: 4px 0 14px; }
+.idot { width: 10px; height: 10px; border-radius: 50%; background: #D9D2C3; }
+.idot.on { background: var(--navy); width: 26px; border-radius: 6px; }
+.inav { display: flex; justify-content: space-between; gap: 10px; }
+.inav .btn { min-width: 130px; }
+@media (max-width: 760px) { .ivis { height: 38vh; min-height: 200px; } .intro { min-height: calc(100vh - 44px); min-height: calc(100svh - 44px); } .inav { margin-top: auto; } }

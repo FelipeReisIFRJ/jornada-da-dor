@@ -4,7 +4,7 @@
   var D = window.GAME_DATA, LAY = window.MAP_LAYOUT, CFG = window.JORNADA_CONFIG || {};
   var CUT = CFG.NOTA_CORTE_CASTELO || 3;
   var ORDER = ['1', '2', '3A', '3B', '4'];
-  var KEY = 'jornada-dor-v3', LOGKEY = 'jornada-dor-log', PIDKEY = 'jornada-dor-pid', CONSKEY = 'jornada-dor-consent';
+  var KEY = 'jornada-dor-v3', LOGKEY = 'jornada-dor-log', PIDKEY = 'jornada-dor-pid', CONSKEY = 'jornada-dor-consent', INTROKEY = 'jornada-dor-intro';
   var QBY = {}, LO = {}, CAS = {}, WBY = {};
   D.Q.forEach(function (q) { QBY[q.i] = q; (LO[q.lo] = LO[q.lo] || []).push(q.i); });
   D.CAS.forEach(function (c) { CAS[c.world] = c; });
@@ -106,6 +106,36 @@
       (r.p ? '<p class="rd-p"><b>Também:</b> ' + esc(r.p) + (r.pa ? ' <i>(' + esc(r.pa) + ')</i>' : '') + '</p>' : '') + '</div>';
   }
 
+
+
+  /* ---------- como jogar ---------- */
+  var INTRO = [
+    { t: 'Uma jornada pelos conteúdos de dor', x: 'Cinco reinos percorrem os grandes temas: natureza da dor, avaliação, manejo e condições clínicas. Não é prova: seus erros mostram o que vale estudar.', v: 'map' },
+    { t: 'Domine cada fase', x: 'Cada fase é um objetivo de aprendizagem. Acerte 2 questões seguidas para dominá-la e seguir pela trilha.', v: 'trail' },
+    { t: 'Errar faz parte do caminho', x: 'Cada erro vem com uma explicação. Depois de 2 erros na mesma fase, você passa pela estação de estudo, com leituras indicadas para o equívoco que apareceu.', v: 'study' },
+    { t: 'Vença o castelo e siga viagem', x: 'Cada reino termina num caso clínico em 4 etapas. Acerte ' + CUT + ' para liberar o próximo reino. Ao final, você recebe o relatório das suas lacunas.', v: 'castle' }
+  ];
+  function introVisual(v) {
+    if (v === 'map') return '<img src="img/mapa.jpg" alt="Mapa com os cinco reinos-ilha ligados por pontes">';
+    if (v === 'trail') return '<div class="iv-trail" aria-hidden="true"><span class="n dn">1.1</span><i></i><span class="n now">1.2</span><i></i><span class="n lk">1.3</span></div>';
+    if (v === 'study') return '<div class="iv-study" aria-hidden="true"><img src="img/neurinho_heroi.svg" alt=""><svg viewBox="0 0 64 48" width="96"><path d="M32 8 C24 2 10 2 4 6 V44 C10 40 24 40 32 46 C40 40 54 40 60 44 V6 C54 2 40 2 32 8 Z" fill="#FFFDF7" stroke="#0B1424" stroke-width="3" stroke-linejoin="round"/><path d="M32 8 V46" stroke="#0B1424" stroke-width="3"/><path d="M10 14 h16 M10 21 h16 M10 28 h12 M38 14 h16 M38 21 h16 M38 28 h12" stroke="#C9973B" stroke-width="2.5" stroke-linecap="round"/></svg></div>';
+    return '<img src="img/reino_1.jpg" alt="Castelo no alto do Arquipélago Sinapse" style="object-position:78% 22%">';
+  }
+  function introHTML(o) {
+    var c = INTRO[o.step], last = o.step === INTRO.length - 1;
+    var dots = INTRO.map(function (_, i) { return '<span class="idot' + (i === o.step ? ' on' : '') + '"></span>'; }).join('');
+    var endLabel = o.fromMenu ? 'Entendi' : (hasProgress() ? 'Ir para o mapa' : 'Começar no Reino 1');
+    return '<div class="intro"><div class="mhead"><p class="kick">Como jogar · ' + (o.step + 1) + ' de ' + INTRO.length + '</p>' +
+      (last ? '<span class="skipbtn" aria-hidden="true"></span>' : '<button class="skipbtn" data-act="introend">Pular</button>') + '</div>' +
+      '<div class="ivis">' + introVisual(c.v) + '</div>' +
+      '<h2 id="mTitle" tabindex="-1">' + esc(c.t) + '</h2><p class="lead">' + esc(c.x) + '</p>' +
+      '<div class="idots" role="img" aria-label="Cartão ' + (o.step + 1) + ' de ' + INTRO.length + '">' + dots + '</div>' +
+      '<div class="inav">' + (o.step > 0 ? '<button class="btn ghost dark" data-act="introprev">Voltar</button>' : '<span></span>') +
+      (last ? '<button class="btn dark" data-act="introend">' + endLabel + '</button>' : '<button class="btn dark" data-act="intronext">Próximo</button>') + '</div></div>';
+  }
+  function introStep(d) { var o = S.open; if (!o || o.kind !== 'intro') return; var n = o.step + d; if (n < 0 || n >= INTRO.length) return; set({ open: Object.assign({}, o, { step: n }) }, true); }
+  function introEnd() { store(INTROKEY, 'visto'); log({ ev: 'como_jogar', etapa: (S.open && S.open.step || 0) + 1 }); set({ open: null }, true); }
+  function maybeIntro() { return read(INTROKEY) ? null : { kind: 'intro', step: 0 }; }
 
   /* ---------- tela inicial ---------- */
   function hasProgress() { return doneCount() > 0 || S.unlocked.length > 1; }
@@ -240,6 +270,7 @@
     if (o.kind === 'menu') {
       return head('Opções', 'Jornada da Dor') + '<div class="menu">' +
         '<button class="btn ghost dark" data-act="home">Tela inicial</button>' +
+        '<button class="btn ghost dark" data-act="intro">Como jogar</button>' +
         '<button class="btn ghost dark" data-act="about">Sobre o jogo</button>' +
         '<button class="btn ghost dark" data-act="credits">Créditos</button>' +
         '<button class="btn ghost dark" data-act="export">Baixar minhas respostas (CSV)</button>' +
@@ -251,6 +282,7 @@
       return head('Recomeçar', 'Apagar todo o progresso?') + '<p class="lead">Isso apaga as fases dominadas, os castelos vencidos e o relatório de lacunas deste navegador. Não dá para desfazer.</p>' +
         '<div class="row"><button class="btn dark danger-fill" data-act="reset">Apagar e recomeçar</button><button class="btn ghost dark" data-act="close">Cancelar</button></div>';
     }
+    if (o.kind === 'intro') return introHTML(o);
     if (o.kind === 'credits') {
       return head('Créditos', 'Jornada da Dor') +
         '<div class="credits"><p class="cr-r">Criação, conteúdo e coordenação</p><p class="cr-n">Prof. Felipe Reis, PhD</p><p class="cr-g">Pesquisa em Dor</p></div>' +
@@ -315,7 +347,7 @@
     var a = b.getAttribute('data-act'), arg = b.getAttribute('data-a');
     switch (a) {
       case 'geral': TITLE = false; set({ view: 'geral', open: null }); break;
-      case 'start': TITLE = false; if (CFG.LOG_URL && !read(CONSKEY)) S.open = { kind: 'consent' }; set({ view: S.view === 'mundo' ? 'mundo' : 'geral' }); log({ ev: 'iniciar' }); break;
+      case 'start': TITLE = false; S.open = (CFG.LOG_URL && !read(CONSKEY)) ? { kind: 'consent' } : maybeIntro(); set({ view: S.view === 'mundo' ? 'mundo' : 'geral' }); log({ ev: 'iniciar' }); break;
       case 'credits': set({ open: { kind: 'credits' } }, true); break;
       case 'home': TITLE = true; set({ open: null }); break;
       case 'enter': set({ view: 'mundo', w: arg, open: null }); break;
@@ -334,12 +366,17 @@
       case 'askreset': set({ open: { kind: 'askreset' } }, true); break;
       case 'reset': log({ ev: 'recomecar' }); S = fresh(); save(); render(); break;
       case 'consent': set({ open: { kind: 'consent' } }, true); break;
-      case 'cyes': store(CONSKEY, 'sim'); log({ ev: 'consentimento', resposta: 'sim' }); set({ open: null }, true); break;
-      case 'cno': store(CONSKEY, 'nao'); set({ open: null }, true); break;
+      case 'cyes': store(CONSKEY, 'sim'); log({ ev: 'consentimento', resposta: 'sim' }); set({ open: maybeIntro() }, true); break;
+      case 'cno': store(CONSKEY, 'nao'); set({ open: maybeIntro() }, true); break;
+      case 'intro': set({ open: { kind: 'intro', step: 0, fromMenu: true } }, true); break;
+      case 'intronext': introStep(1); break;
+      case 'introprev': introStep(-1); break;
+      case 'introend': introEnd(); break;
       case 'close': set({ open: null }, true); break;
     }
   });
   document.addEventListener('keydown', function (e) {
+    if (S.open && S.open.kind === 'intro') { if (e.key === 'ArrowRight') { introStep(1); return; } if (e.key === 'ArrowLeft') { introStep(-1); return; } if (e.key === 'Escape') { introEnd(); return; } }
     if (e.key === 'Escape' && S.open && S.open.kind !== 'consent') set({ open: null }, true);
     if (e.key === 'Tab' && !modal.hidden) {
       var f = modal.querySelectorAll('button:not([disabled]), [href], [tabindex="-1"]#fb');
@@ -348,7 +385,10 @@
       else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
     }
   });
-  modal.addEventListener('click', function (e) { if (e.target === modal && S.open && S.open.kind !== 'consent') set({ open: null }, true); });
+  modal.addEventListener('click', function (e) { if (e.target === modal && S.open && S.open.kind !== 'consent' && S.open.kind !== 'intro') set({ open: null }, true); });
+  var tx = null, ty = null;
+  modal.addEventListener('touchstart', function (e) { if (S.open && S.open.kind === 'intro') { tx = e.touches[0].clientX; ty = e.touches[0].clientY; } }, { passive: true });
+  modal.addEventListener('touchend', function (e) { if (tx === null) return; var dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty; tx = null; if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) introStep(dx < 0 ? 1 : -1); }, { passive: true });
   var lastMob = isMob();
   window.addEventListener('resize', function () { if (isMob() !== lastMob) { lastMob = isMob(); render(true); } });
 
