@@ -14,8 +14,8 @@
   /* ---------- armazenamento ---------- */
   function store(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
   function read(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
-  function fresh() { return { v: 3, view: 'geral', w: '1', unlocked: ['1'], P: {}, beaten: {}, tags: {}, open: null }; }
-  function load() { var s = null; try { s = JSON.parse(read(KEY) || 'null'); } catch (e) {} return s && s.v === 3 ? Object.assign(s, { open: null }) : fresh(); }
+  function fresh() { return { v: 3, view: 'geral', w: '1', unlocked: ['1'], P: {}, beaten: {}, tags: {}, rev: {}, revDone: {}, open: null }; }
+  function load() { var s = null; try { s = JSON.parse(read(KEY) || 'null'); } catch (e) {} return s && s.v === 3 ? Object.assign({ rev: {}, revDone: {} }, s, { open: null }) : fresh(); }
   var S = load();
   var TITLE = true;
   function save() { var c = Object.assign({}, S, { open: null }); store(KEY, JSON.stringify(c)); }
@@ -41,7 +41,38 @@
     if (!c.length) { s2 = []; c = pool.filter(function (i) { return i !== avoid; }); }
     return { id: c[0], seen: s2.concat([c[0]]) };
   }
-  function addTag(tag) { var t = Object.assign({}, S.tags[S.w] || {}); t[tag] = (t[tag] || 0) + 1; var T = Object.assign({}, S.tags); T[S.w] = t; return T; }
+  function addTag(tag) { var t = Object.assign({}, S.tags[S.w] || {}); t[tag] = (t[tag] || 0) + 1; var T = Object.assign({}, S.tags); T[S.w] = t; S.rev = schedule(S.rev, S.w, tag, 0); return T; }
+
+  /* ---------- casa de revisão (revisão espaçada) ---------- */
+  var IV = (CFG.REVISAO_INTERVALOS_MIN || [10, 1440, 4320, 10080]).map(function (m) { return m * 60000; });
+  function rkey(w, tag) { return w + '|' + tag; }
+  function schedule(rev, w, tag, box) { var R = Object.assign({}, rev || {}); var k = rkey(w, tag); var o = R[k] || { w: w, tag: tag, n: 0 }; R[k] = Object.assign({}, o, { box: box, due: Date.now() + IV[Math.min(box, IV.length - 1)] }); return R; }
+  function revItems(w) { var R = S.rev || {}; return Object.keys(R).map(function (k) { return R[k]; }).filter(function (r) { return r.w === w; }); }
+  function revDue(w) { var now = Date.now(); return revItems(w).filter(function (r) { return r.due <= now; }).sort(function (a, b) { return a.due - b.due; }); }
+  function revNext(w) { var it = revItems(w); if (!it.length) return null; return Math.min.apply(null, it.map(function (r) { return r.due; })); }
+  function whenText(t) { var d = t - Date.now(); if (d <= 0) return 'agora'; var m = Math.round(d / 60000); if (m < 60) return 'em ' + m + ' min'; var h = Math.round(m / 60); if (h < 24) return 'em ' + h + ' h'; var dd = Math.round(h / 24); return 'em ' + dd + (dd === 1 ? ' dia' : ' dias'); }
+  var LOSET = {}; D.W.forEach(function (w) { w.ph.forEach(function (p) { LOSET[p.lo] = w.id; }); });
+  function revQuestion(w, tag, avoid) {
+    var pool = D.Q.filter(function (q) { return Object.keys(q.w).some(function (l) { return q.w[l][0] === tag; }) && avoid.indexOf(q.i) < 0; });
+    var same = pool.filter(function (q) { return LOSET[q.lo] === w; }); var pl = same.length ? same : pool;
+    if (!pl.length) return null; return pl[Math.floor(Math.random() * pl.length)].i;
+  }
+  function openReview(w) {
+    var due = revDue(w).slice(0, 5); if (!due.length) return;
+    var used = [], q = []; due.forEach(function (r) { var id = revQuestion(w, r.tag, used); if (id) { used.push(id); q.push({ tag: r.tag, qid: id }); } });
+    if (!q.length) return;
+    log({ ev: 'revisao_inicio', reino: w, pontos: q.length });
+    set({ open: { kind: 'rv', w: w, items: q, i: 0, picked: null, ok: 0 } }, true);
+  }
+  function reviewPick(l) {
+    var o = S.open, it = o.items[o.i], q = QBY[it.qid], ok = l === q.k, R = S.rev || {}, k = rkey(o.w, it.tag), cur = R[k] || { box: 0 };
+    var nb = ok ? cur.box + 1 : 0, rev, done = Object.assign({}, S.revDone || {});
+    if (ok && nb >= IV.length) { rev = Object.assign({}, R); delete rev[k]; done[o.w] = (done[o.w] || 0) + 1; }
+    else rev = schedule(R, o.w, it.tag, nb);
+    log({ ev: 'resposta', tipo: 'revisao', reino: o.w, fase: q.lo, questao: q.i, resposta: l, gabarito: q.k, acerto: ok ? 1 : 0, equivoco: it.tag, etapa: nb });
+    set({ rev: rev, revDone: done, open: Object.assign({}, o, { picked: l, ok: o.ok + (ok ? 1 : 0), nb: nb }) }, true);
+  }
+  function reviewNext() { var o = S.open; if (o.i + 1 < o.items.length) set({ open: Object.assign({}, o, { i: o.i + 1, picked: null }) }, true); else { log({ ev: 'revisao_fim', reino: o.w, pontos: o.ok }); set({ open: { kind: 'rvend', w: o.w, ok: o.ok, n: o.items.length } }, true); } }
   function doneCount() { var n = 0; D.W.forEach(function (x) { x.ph.forEach(function (p) { if (lp(p.lo).done) n++; }); }); return n; }
   function curIndex(w) { if (S.beaten[w.id]) return w.ph.length + 1; var i = w.ph.findIndex(function (p) { return !lp(p.lo).done; }); return i < 0 ? w.ph.length : i; }
   function isMob() { return window.innerWidth < 760; }
@@ -50,6 +81,7 @@
   function openPhase(lo) { var p = lp(lo), n = nextQ(lo, p.seen, null); set({ P: setP(lo, Object.assign({}, p, { seen: n.seen })), open: { kind: 'q', lo: lo, qid: n.id, picked: null } }, true); }
   function pick(l) {
     var o = S.open; if (!o || o.picked) return;
+    if (o.kind === 'rv') { reviewPick(l); return; }
     if (o.kind === 'q') {
       var q = QBY[o.qid], ok = l === q.k, p = lp(o.lo);
       var np = ok ? Object.assign({}, p, { st: p.st + 1 }) : Object.assign({}, p, { st: 0, err: p.err + 1, since: p.since + 1, miss: p.miss.concat([q.w[l][0]]) });
@@ -65,6 +97,7 @@
   }
   function next() {
     var o = S.open;
+    if (o.kind === 'rv') { reviewNext(); return; }
     if (o.kind === 'q') {
       var p = lp(o.lo);
       if (p.done) { set({ open: null }); return; }
@@ -112,7 +145,7 @@
   var INTRO = [
     { t: 'Uma jornada pelos conteúdos de dor', x: 'Cinco reinos percorrem os grandes temas: natureza da dor, avaliação, manejo e condições clínicas. Não é prova: seus erros mostram o que vale estudar.', v: 'map' },
     { t: 'Domine cada fase', x: 'Cada fase é um objetivo de aprendizagem. Acerte 2 questões seguidas para dominá-la e seguir pela trilha.', v: 'trail' },
-    { t: 'Errar faz parte do caminho', x: 'Cada erro vem com uma explicação. Depois de 2 erros na mesma fase, você passa pela estação de estudo, com leituras indicadas para o equívoco que apareceu.', v: 'study' },
+    { t: 'Errar faz parte do caminho', x: 'Cada erro vem com uma explicação. Depois de 2 erros na mesma fase, você passa pela estação de estudo. Os equívocos voltam mais tarde na Casa de Revisão, até você superá-los.', v: 'study' },
     { t: 'Vença o castelo e siga viagem', x: 'Cada reino termina num caso clínico em 4 etapas. Acerte ' + CUT + ' para liberar o próximo reino. Ao final, você recebe o relatório das suas lacunas.', v: 'castle' }
   ];
   function introVisual(v) {
@@ -172,7 +205,7 @@
       var status = lk ? 'Bloqueado: vença o castelo anterior' : (bt ? 'Concluído · ' + x.boss + ' derrotado' : nd + ' de ' + x.ph.length + ' fases · castelo: ' + x.boss);
       h.push('<button class="lbl ' + (lk ? 'lk' : bt ? 'bt' : 'on') + '" data-act="enter" data-a="' + x.id + '"' + (lk ? ' disabled tabindex="-1"' : ' tabindex="-1"') + ' aria-hidden="true" style="left:' + pct(v.cx, W) + ';top:' + pct(v.cy + v.ry + labelDy, H) + '">' +
         '<span class="lrow"><span class="badge" style="background:' + (lk ? '#4A5568' : x.dk) + '">Reino ' + x.id + '</span><span class="lname">' + esc(x.name) + '</span></span>' +
-        '<span class="lsub">' + esc(x.sub) + '</span><span class="lst">' + esc(status) + '</span></button>');
+        '<span class="lsub">' + esc(x.sub) + '</span><span class="lst">' + esc(status) + '</span>' + (!lk && revDue(x.id).length ? '<span class="lrev">Casa de Revisão: ' + revDue(x.id).length + ' para revisar</span>' : '') + '</button>');
     });
     var F = L.fin, all = ORDER.every(function (k) { return S.beaten[k]; });
     h.push('<div class="lbl fin' + (all ? ' lit' : '') + '" style="left:' + pct(F[0], W) + ';top:' + pct(F[1] + F[3] + (mob ? 30 : 48), H) + '"><span class="lname">Torre do Guardião</span><span class="lsub">' + (all ? 'Acesa! Você é Guardião da Dor.' : 'Acende quando os 5 reinos forem concluídos') + '</span></div>');
@@ -187,6 +220,14 @@
   function focusIsland(id) {
     if (!isMob()) return; var b = document.querySelector('.hit[data-a="' + id + '"]');
     if (b) b.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  function revCard(w) {
+    var due = revDue(w).length, all = revItems(w).length, nx = revNext(w), done = (S.revDone || {})[w] || 0;
+    if (!all && !done) return '';
+    var body = due ? '<p class="rv-t">' + due + (due === 1 ? ' equívoco espera' : ' equívocos esperam') + ' por você</p><p>Questões sobre os equívocos em que você caiu neste reino. É opcional e não trava o avanço.</p><button class="btn gold" data-act="review" data-a="' + w + '">Entrar na Casa de Revisão</button>'
+      : (all ? '<p class="rv-t">Tudo em dia</p><p>Próxima revisão ' + whenText(nx) + '. Revisar com intervalos ajuda a fixar.</p>' : '<p class="rv-t">Nada pendente</p>');
+    return '<div class="rvcard' + (due ? ' due' : '') + '"><svg aria-hidden="true" width="44" height="44" viewBox="0 0 48 48"><path d="M6 22 24 7l18 15" fill="none" stroke="#5A3A00" stroke-width="3" stroke-linejoin="round"/><path d="M11 20v20h26V20" fill="#FFF3DF" stroke="#5A3A00" stroke-width="3" stroke-linejoin="round"/><path d="M8 22 24 9l16 13" fill="none" stroke="#C8432E" stroke-width="5" stroke-linejoin="round"/><rect x="20" y="28" width="8" height="12" fill="#5A3A00"/><circle cx="32" cy="28" r="3" fill="#FFD45C"/></svg><div><p class="rv-k">Casa de Revisão</p>' + body + (done ? '<p class="rv-d">' + done + (done === 1 ? ' equívoco superado' : ' equívocos superados') + ' aqui</p>' : '') + '</div></div>';
   }
 
   /* ---------- reino ---------- */
@@ -205,10 +246,10 @@
     }
     var nd = w.ph.filter(function (p) { return lp(p.lo).done; }).length;
     return '<section class="world" style="--wc:' + w.dk + '"><div class="wside"><div class="wbanner"><img src="img/reino_' + w.id + '.jpg" alt="Ilha do Reino ' + w.id + ', ' + esc(w.name) + '"></div>' +
-      '<div class="wcard"><span class="badge" style="background:' + w.dk + '">Reino ' + w.id + '</span><h1 class="wname">' + esc(w.name) + '</h1><p class="wsub">' + esc(w.sub) + '</p>' +
+      (revDue(w.id).length ? revCard(w.id) : '') + '<div class="wcard"><span class="badge" style="background:' + w.dk + '">Reino ' + w.id + '</span><h1 class="wname">' + esc(w.name) + '</h1><p class="wsub">' + esc(w.sub) + '</p>' +
       '<p class="wprog"><b>' + nd + ' de ' + n + '</b> fases dominadas' + (S.beaten[w.id] ? ' · castelo vencido' : '') + '</p>' +
       '<p class="whelp">Toque na fase onde o Neurinho está. Para dominar uma fase, acerte 2 questões seguidas. Depois de 2 erros, você passa pela estação de estudo.</p>' +
-      '<button class="btn ghost dark" data-act="geral">← Voltar ao mapa geral</button></div></div>' +
+      '<button class="btn ghost dark" data-act="geral">← Voltar ao mapa geral</button></div>' + (revDue(w.id).length ? '' : revCard(w.id)) + '</div>' +
       '<ol class="trail" aria-label="Fases do reino">' + rows.join('') + '</ol></section>';
   }
 
@@ -233,7 +274,7 @@
       var q = QBY[o.qid], p = lp(o.lo), ph = w.ph.find(function (x) { return x.lo === o.lo; }), ok = o.picked === q.k;
       var status = ok ? (p.done ? 'Fase dominada: 2 acertos seguidos.' : 'Acertos seguidos: ' + p.st + ' de 2.') : (p.since >= 2 ? 'Segundo erro nesta fase: a próxima parada é a estação de estudo.' : 'Acertos seguidos voltaram a zero.');
       var nl = ok ? (p.done ? 'Seguir no mapa' : 'Próxima questão') : (p.since >= 2 ? 'Ir à estação de estudo' : 'Tentar outra questão');
-      return head('Fase ' + o.lo + ' · questão ' + q.i, ph.name) + (q.c ? '<p class="case">' + esc(q.c) + '</p>' : '') + '<p class="stem">' + esc(q.s) + '</p>' + opts(q.o, q.k, o.picked) + feedback(q.k, o.picked, q.w, q.x, status, nl, q.r);
+      return head('Fase ' + o.lo + ' · questão ' + q.i, ph.name) + (q.c ? '<p class="case">' + esc(q.c) + '</p>' : '') + '<p class="stem" data-q="' + esc(q.i) + '">' + esc(q.s) + '</p>' + opts(q.o, q.k, o.picked) + feedback(q.k, o.picked, q.w, q.x, status, nl, q.r);
     }
     if (o.kind === 's') {
       var ps = lp(o.lo), uniq = ps.miss.filter(function (t, i) { return ps.miss.indexOf(t) === i; });
@@ -283,6 +324,19 @@
         '<div class="row"><button class="btn dark danger-fill" data-act="reset">Apagar e recomeçar</button><button class="btn ghost dark" data-act="close">Cancelar</button></div>';
     }
     if (o.kind === 'intro') return introHTML(o);
+    if (o.kind === 'rv') {
+      var it = o.items[o.i], rq = QBY[it.qid], rok = o.picked === rq.k;
+      var rst = !o.picked ? '' : rok ? (o.nb >= IV.length ? 'Equívoco superado: ele sai da sua lista.' : 'Este equívoco volta para revisão ' + whenText(Date.now() + IV[Math.min(o.nb, IV.length - 1)]) + '.') : 'Este equívoco volta para revisão em pouco tempo.';
+      return head('Casa de Revisão · Reino ' + o.w + ' · ' + (o.i + 1) + ' de ' + o.items.length, 'Questão de revisão') +
+        (rq.c ? '<p class="case">' + esc(rq.c) + '</p>' : '') + '<p class="stem" data-q="' + esc(rq.i) + '">' + esc(rq.s) + '</p>' + opts(rq.o, rq.k, o.picked) +
+        feedback(rq.k, o.picked, rq.w, rq.x, (rok ? 'Equívoco revisado: ' + reading(it.tag).d + '. ' : '') + rst, o.i + 1 < o.items.length ? 'Próxima revisão' : 'Ver resumo', rq.r);
+    }
+    if (o.kind === 'rvend') {
+      var nx2 = revNext(o.w);
+      return head('Casa de Revisão · Reino ' + o.w, o.ok === o.n ? 'Revisão completa!' : 'Revisão feita') +
+        '<p class="lead">Você acertou ' + o.ok + ' de ' + o.n + '. ' + (nx2 ? 'A próxima revisão deste reino fica disponível ' + whenText(nx2) + '.' : 'Não há mais equívocos pendentes neste reino.') + '</p>' +
+        '<p class="small">Cada acerto empurra o equívoco para mais longe (10 min, 1 dia, 3 dias, 7 dias). Cada erro traz o equívoco de volta logo.</p><button class="btn dark" data-act="close">Voltar ao reino</button>';
+    }
     if (o.kind === 'credits') {
       return head('Créditos', 'Jornada da Dor') +
         '<div class="credits"><p class="cr-r">Criação, conteúdo e coordenação</p><p class="cr-n">Prof. Felipe Reis, PhD</p><p class="cr-g">Pesquisa em Dor</p></div>' +
@@ -373,6 +427,7 @@
       case 'introprev': introStep(-1); break;
       case 'introend': introEnd(); break;
       case 'close': set({ open: null }, true); break;
+      case 'review': openReview(arg); break;
     }
   });
   document.addEventListener('keydown', function (e) {

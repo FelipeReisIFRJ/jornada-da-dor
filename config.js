@@ -11,6 +11,8 @@
 window.JORNADA_CONFIG = {
   LOG_URL: '',
   NOTA_CORTE_CASTELO: 3,
+  // Casa de Revisão: espera (em minutos) antes de cada revisão de um equívoco. Errar volta ao primeiro intervalo.
+  REVISAO_INTERVALOS_MIN: [10, 1440, 4320, 10080],
   CONSENTIMENTO: {
     titulo: 'Participação no estudo piloto',
     texto: 'Este jogo faz parte de um estudo piloto. Se você aceitar, suas respostas serão enviadas de forma anônima (sem nome, e-mail ou dado que identifique você) para analisarmos a qualidade das questões. Você pode jogar normalmente mesmo sem aceitar.',

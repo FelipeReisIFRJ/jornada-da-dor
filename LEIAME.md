@@ -58,6 +58,10 @@ Os nomes dos reinos e das fases ficam no próprio `data.js` (campo `W`).
 
 Em `config.js`, `NOTA_CORTE_CASTELO: 3` exige 3 acertos nas 4 etapas. Quando o Angoff terminar, troque pelo valor do painel. Hoje o valor é o mesmo para todos os castelos.
 
+## Casa de Revisão
+
+Cada equívoco em que a pessoa cai (em questão ou castelo) entra na Casa de Revisão do reino. Ele volta como questão de revisão depois de 10 minutos, 1 dia, 3 dias e 7 dias; cada acerto passa ao intervalo seguinte e cada erro volta ao primeiro. Depois de 4 acertos espaçados, o equívoco é considerado superado. É opcional e não trava o avanço. Os intervalos ficam em `config.js` (`REVISAO_INTERVALOS_MIN`).
+
 ## Coleta de respostas para a análise de itens (opcional)
 
 Sem configuração, nada sai do navegador da pessoa. Mesmo assim, cada pessoa pode baixar as próprias respostas em ⋮ → **Baixar minhas respostas (CSV)**.

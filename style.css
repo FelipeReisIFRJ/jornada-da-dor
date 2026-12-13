@@ -237,3 +237,13 @@ body.on-title .top, body.on-title .foot { display: none; }
 .inav { display: flex; justify-content: space-between; gap: 10px; }
 .inav .btn { min-width: 130px; }
 @media (max-width: 760px) { .ivis { height: 38vh; min-height: 200px; } .intro { min-height: calc(100vh - 44px); min-height: calc(100svh - 44px); } .inav { margin-top: auto; } }
+
+/* casa de revisão */
+.lrev { margin-top: 3px; padding: 2px 8px; border-radius: 6px; background: #FFD45C; color: #2B1A00; font-size: 12px; font-weight: 800; }
+.rvcard { display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; border-radius: 14px; background: #FFF6E2; border: 2px solid #C9973B; color: var(--ink); }
+.rvcard.due { box-shadow: 0 0 0 3px rgba(255, 212, 92, 0.45); animation: gl 1.8s ease-in-out infinite; }
+.rvcard svg { flex: none; }
+.rvcard p { margin: 0 0 6px; font-size: 14px; line-height: 20px; }
+.rv-k { font-size: 12px !important; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: #7A5000; }
+.rv-t { font-family: 'Cinzel', serif; font-weight: 900; font-size: 18px !important; line-height: 22px !important; color: var(--navy); }
+.rv-d { font-size: 12px !important; font-weight: 800; color: var(--ok); margin-top: 6px !important; }
