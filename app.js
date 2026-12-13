@@ -224,6 +224,26 @@
     return '<section class="mapwrap ' + (mob ? 'mob' : 'desk') + '"><h1 class="sr">Mapa geral da Jornada da Dor</h1>' + (mob ? legend : '') +
       '<div class="map" style="aspect-ratio:' + W + '/' + H + '"><img class="mapimg" src="' + (mob ? 'img/mapa_celular.jpg' : 'img/mapa.jpg') + '" alt="" width="' + W + '" height="' + H + '">' + h.join('') + (mob ? '' : legend) + '</div></section>';
   }
+
+  function fitLabels() {
+    var map = document.querySelector('.map'); if (!map) return; var mr = map.getBoundingClientRect(), pad = 8;
+    Array.prototype.forEach.call(map.querySelectorAll('.lbl, .legend'), function (el) {
+      if (getComputedStyle(el).position !== 'absolute') return;
+      el.style.marginTop = '0px'; el.style.marginLeft = '0px';
+      var r = el.getBoundingClientRect(), dy = 0, dx = 0;
+      if (r.bottom > mr.bottom - pad) dy = mr.bottom - pad - r.bottom;
+      if (r.top + dy < mr.top + pad) dy = mr.top + pad - r.top;
+      if (r.right > mr.right - pad) dx = mr.right - pad - r.right;
+      if (r.left + dx < mr.left + pad) dx = mr.left + pad - r.left;
+      el.style.marginTop = dy + 'px'; el.style.marginLeft = dx + 'px';
+    });
+    var lg = map.querySelector('.legend');
+    if (lg && getComputedStyle(lg).position === 'absolute') {
+      lg.style.visibility = '';
+      var g = lg.getBoundingClientRect(), hit = Array.prototype.some.call(map.querySelectorAll('.lbl'), function (el) { var r = el.getBoundingClientRect(); return !(r.right < g.left || r.left > g.right || r.bottom < g.top || r.top > g.bottom); });
+      if (hit) lg.style.visibility = 'hidden';
+    }
+  }
   function focusIsland(id) {
     if (!isMob()) return; var b = document.querySelector('.hit[data-a="' + id + '"]');
     if (b) b.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -389,6 +409,7 @@
     if (TITLE) { /* nada */ } else
     if (keepScroll || view === lastView) window.scrollTo(0, y); else { window.scrollTo(0, 0); if (view === 'geral') setTimeout(function () { focusIsland(S.w); }, 60); }
     lastView = TITLE ? 'title' : view;
+    if (!TITLE && view === 'geral') { requestAnimationFrame(fitLabels); }
     if (S.open) {
       var wasOpen = !modal.hidden, sameKind = lastKind === S.open.kind && S.open.picked;
       mbody.innerHTML = modalHTML(); modal.hidden = false; document.body.classList.add('noscroll');
@@ -454,7 +475,9 @@
   modal.addEventListener('touchstart', function (e) { if (S.open && S.open.kind === 'intro') { tx = e.touches[0].clientX; ty = e.touches[0].clientY; } }, { passive: true });
   modal.addEventListener('touchend', function (e) { if (tx === null) return; var dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty; tx = null; if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) introStep(dx < 0 ? 1 : -1); }, { passive: true });
   var lastMob = isMob();
-  window.addEventListener('resize', function () { if (isMob() !== lastMob) { lastMob = isMob(); render(true); } });
+  window.addEventListener('resize', function () { if (isMob() !== lastMob) { lastMob = isMob(); render(true); } else fitLabels(); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitLabels);
+  window.addEventListener('load', fitLabels);
 
   log({ ev: 'sessao' });
   render();
