@@ -44,7 +44,7 @@
   function addTag(tag) { var t = Object.assign({}, S.tags[S.w] || {}); t[tag] = (t[tag] || 0) + 1; var T = Object.assign({}, S.tags); T[S.w] = t; var F = Object.assign({}, S.fixed || {}); delete F[tag]; S.fixed = F; return T; }
 
   /* ---------- fase bônus (revisão antes do castelo) ---------- */
-  var BONUS_N = 5, PQ = 10, PC = 25;
+  var BONUS_N = 5, PQ = 10, PC = 25, KEYMIN = Math.min(CFG.ACERTOS_CHAVE || 4, 5);
   var LOSET = {}; D.W.forEach(function (w) { w.ph.forEach(function (p) { LOSET[p.lo] = w.id; }); });
   function mult(w) { return S.bonus && S.bonus[w] && S.bonus[w].perfect ? 2 : 1; }
   function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
@@ -59,26 +59,31 @@
     return pl.length ? pl[Math.floor(Math.random() * pl.length)].i : null;
   }
   function openBonus(w) {
-    var upto = ORDER.slice(0, ORDER.indexOf(w) + 1), used = [], items = [];
-    bonusTags(w).forEach(function (t) { if (items.length >= BONUS_N) return; var id = tagQuestion(t, upto, used); if (id) { used.push(id); items.push({ tag: t, qid: id }); } });
-    var nT = items.length, pool = shuffle(D.Q.filter(function (q) { return LOSET[q.lo] === w && used.indexOf(q.i) < 0; }));
+    var upto = ORDER.slice(0, ORDER.indexOf(w) + 1), used = [], items = [], prev = ((S.bonus || {})[w] || {}).used || [];
+    bonusTags(w).forEach(function (t) { if (items.length >= BONUS_N) return; var id = tagQuestion(t, upto, used.concat(prev)) || tagQuestion(t, upto, used); if (id) { used.push(id); items.push({ tag: t, qid: id }); } });
+    var nT = items.length, mine = D.Q.filter(function (q) { return LOSET[q.lo] === w && used.indexOf(q.i) < 0; });
+    var fresh = shuffle(mine.filter(function (q) { return prev.indexOf(q.i) < 0; })), old = shuffle(mine.filter(function (q) { return prev.indexOf(q.i) >= 0; }));
+    var pool = old.concat(fresh);
     while (items.length < BONUS_N && pool.length) items.push({ tag: null, qid: pool.pop().i });
-    log({ ev: 'bonus_inicio', reino: w, pontos: nT });
-    set({ open: { kind: 'bn', w: w, items: items, i: 0, picked: null, ok: 0, nT: nT } }, true);
+    var tries = (((S.bonus || {})[w] || {}).tries || 0) + 1;
+    log({ ev: 'bonus_inicio', reino: w, pontos: nT, etapa: tries });
+    set({ open: { kind: 'bn', w: w, items: items, i: 0, picked: null, ok: 0, nT: nT, tries: tries } }, true);
   }
   function bonusPick(l) {
     var o = S.open, it = o.items[o.i], q = QBY[it.qid], ok = l === q.k, F = Object.assign({}, S.fixed || {});
     if (ok && it.tag) F[it.tag] = true;
     log({ ev: 'resposta', tipo: 'bonus', reino: o.w, fase: q.lo, questao: q.i, resposta: l, gabarito: q.k, acerto: ok ? 1 : 0, equivoco: ok ? (it.tag || '') : q.w[l][0] });
     var T = ok ? S.tags : addTag(q.w[l][0]); if (!ok) F = Object.assign({}, S.fixed);
-    set({ fixed: F, tags: T, pts: (S.pts || 0) + (ok ? PQ : 0), open: Object.assign({}, o, { picked: l, ok: o.ok + (ok ? 1 : 0) }) }, true);
+    set({ fixed: F, tags: T, pts: (S.pts || 0) + (ok ? PQ : 0), open: Object.assign({}, o, { picked: l, ok: o.ok + (ok ? 1 : 0), miss: ok ? (o.miss || []) : (o.miss || []).concat([q.w[l][0]]) }) }, true);
   }
   function bonusNext() {
     var o = S.open;
     if (o.i + 1 < o.items.length) { set({ open: Object.assign({}, o, { i: o.i + 1, picked: null }) }, true); return; }
-    var B = Object.assign({}, S.bonus || {}); B[o.w] = { done: true, perfect: o.ok === o.items.length, ok: o.ok, n: o.items.length };
-    log({ ev: 'bonus_fim', reino: o.w, pontos: o.ok, aprovado: B[o.w].perfect ? 1 : 0 });
-    set({ bonus: B, open: { kind: 'bnend', w: o.w, ok: o.ok, n: o.items.length } }, true);
+    var B = Object.assign({}, S.bonus || {}), old = B[o.w] || {}, got = o.ok >= KEYMIN;
+    var used = (old.used || []).concat(o.items.map(function (x) { return x.qid; }));
+    B[o.w] = { done: got, perfect: got && o.ok === o.items.length, ok: o.ok, n: o.items.length, tries: o.tries, best: Math.max(old.best || 0, o.ok), used: used };
+    log({ ev: 'bonus_fim', reino: o.w, pontos: o.ok, etapa: o.tries, aprovado: got ? 1 : 0 });
+    set({ bonus: B, open: { kind: 'bnend', w: o.w, ok: o.ok, n: o.items.length, got: got, miss: o.miss || [] } }, true);
   }
   function doneCount() { var n = 0; D.W.forEach(function (x) { x.ph.forEach(function (p) { if (lp(p.lo).done) n++; }); }); return n; }
   function curIndex(w) { var n = w.ph.length; if (S.beaten[w.id]) return n + 2; var i = w.ph.findIndex(function (p) { return !lp(p.lo).done; }); if (i >= 0) return i; return (S.bonus && S.bonus[w.id] && S.bonus[w.id].done) ? n + 1 : n; }
@@ -153,7 +158,7 @@
     { t: 'Uma jornada pelos conteúdos de dor', x: 'Cinco reinos percorrem os grandes temas: natureza da dor, avaliação, manejo e condições clínicas. Não é prova: seus erros mostram o que vale estudar.', v: 'map' },
     { t: 'Domine cada fase', x: 'Cada fase é um objetivo de aprendizagem. Acerte 2 questões seguidas para dominá-la e seguir pela trilha.', v: 'trail' },
     { t: 'Errar faz parte do caminho', x: 'Cada erro vem com uma explicação. Depois de 2 erros na mesma fase, você passa pela estação de estudo. Seus equívocos voltam antes de cada castelo, na busca pela chave.', v: 'study' },
-    { t: 'Vença o castelo e siga viagem', x: 'Cada reino termina num caso clínico em 4 etapas. Acerte ' + CUT + ' para liberar o próximo reino. Para entrar, encontre antes a chave do castelo; acertando tudo, ela vira dourada e dobra os pontos.', v: 'castle' }
+    { t: 'Vença o castelo e siga viagem', x: 'Cada reino termina num caso clínico em 4 etapas. Acerte ' + CUT + ' para liberar o próximo reino. Para entrar, encontre antes a chave do castelo: acerte ' + KEYMIN + ' de 5 questões de revisão (pode tentar quantas vezes precisar). Acertando todas, a chave vira dourada e dobra os pontos.', v: 'castle' }
   ];
   function introVisual(v) {
     if (v === 'map') return '<img src="img/mapa.jpg" alt="Mapa com os cinco reinos-ilha ligados por pontes">';
@@ -262,7 +267,7 @@
       var dis = locked || done;
       var stt = done ? (isC ? 'derrotado' : isB ? (B && B.perfect ? 'chave dourada conquistada · castelo vale pontos em dobro' : 'chave conquistada' + (B ? ' · ' + B.ok + ' de ' + B.n : '')) : 'dominada') : locked ? (isC && cur === n ? 'trancado: falta a chave' : 'bloqueada') : 'disponível';
       var sub = now && p && p.st > 0 ? 'acertos seguidos: ' + p.st + '/2'
-        : now && isB ? '5 questões sobre seus equívocos. Conclua para receber a chave do castelo; acerte todas e ganhe a chave dourada (pontos em dobro).'
+        : now && isB ? (B && B.tries ? 'A chave ainda não saiu (melhor: ' + B.best + ' de 5). Acerte ' + KEYMIN + ' de 5 para pegá-la. Tente de novo.' : '5 questões sobre seus equívocos. Acerte ' + KEYMIN + ' de 5 para pegar a chave; acerte todas e ganhe a chave dourada (pontos em dobro).')
         : now && isC ? 'Chave na mão · caso clínico em 4 etapas · mito: ' + c.myth + (m2 > 1 ? ' · pontos em dobro' : '') : stt;
       var act = isC ? 'castle' : isB ? 'bonus' : 'phase';
       rows.push('<li class="nrow ' + (i % 2 ? 'r' : 'l') + (now ? ' now' : '') + (done ? ' done' : '') + (locked ? ' lk' : '') + (isB ? ' bonus' : '') + '">' +
@@ -355,11 +360,16 @@
       var it = o.items[o.i], rq = QBY[it.qid], rok = o.picked === rq.k;
       var rst = !o.picked ? '' : (rok ? (it.tag ? 'Equívoco superado: ' + reading(it.tag).d + '. ' : '') + '+' + PQ + ' pontos. ' : 'Este equívoco volta na próxima busca pela chave. ') + 'Acertos: ' + o.ok + ' de ' + (o.i + 1) + '.';
       return head('Em busca da chave do Castelo · Reino ' + o.w + ' · ' + (o.i + 1) + ' de ' + o.items.length, o.i === 0 && !o.picked ? 'A chave do castelo está por aqui' : 'Questão de revisão') +
-        (o.i === 0 && !o.picked ? '<p class="bnote">' + (o.nT ? 'Responda às ' + o.items.length + ' questões sobre os equívocos em que você caiu até aqui.' : 'Você não acumulou equívocos: estas ' + o.items.length + ' questões são do próprio reino.') + ' Ao final, você recebe a chave do castelo. Acerte todas e ela vira a chave dourada: os pontos do castelo dobram. A aprovação no castelo não muda.</p>' : '') +
+        (o.i === 0 && !o.picked ? '<p class="bnote">' + (o.tries > 1 ? '<b>Tentativa ' + o.tries + '.</b> ' : '') + (o.nT ? 'Responda às ' + o.items.length + ' questões sobre os equívocos em que você caiu até aqui.' : 'Você não acumulou equívocos: estas ' + o.items.length + ' questões são do próprio reino.') + ' Acerte pelo menos ' + KEYMIN + ' para pegar a chave do castelo; se não conseguir, pode tentar de novo. Acerte todas e ela vira a chave dourada: os pontos do castelo dobram. A aprovação no castelo não muda.</p>' : '') +
         (rq.c ? '<p class="case">' + esc(rq.c) + '</p>' : '') + '<p class="stem" data-q="' + esc(rq.i) + '">' + esc(rq.s) + '</p>' + opts(rq.o, rq.k, o.picked) +
         feedback(rq.k, o.picked, rq.w, rq.x, rst, o.i + 1 < o.items.length ? 'Próxima questão' : 'Pegar a chave', rq.r);
     }
     if (o.kind === 'bnend') {
+      if (!o.got) return head('Em busca da chave do Castelo · Reino ' + o.w, 'A chave escapou desta vez') +
+        '<div class="keywin miss">' + '<svg aria-hidden="true" width="110" height="110" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 3"><circle cx="7.5" cy="12" r="4"/><path d="M11.5 12H21M17.5 12v3.5M20.5 12v2.5"/></svg>' + '</div>' +
+        '<p class="lead">Você acertou ' + o.ok + ' de ' + o.n + '. Para pegar a chave são necessários ' + KEYMIN + ' acertos. Antes de tentar de novo, veja os equívocos desta tentativa e o que ler sobre eles. Na próxima, sempre que possível, virão questões diferentes.</p>' +
+        (o.miss || []).filter(function (t, i, a) { return a.indexOf(t) === i; }).map(function (t) { return readingHTML(reading(t)); }).join('') +
+        '<div class="row"><button class="btn dark" data-act="bonus">Tentar de novo</button><button class="btn ghost dark" data-act="close">Agora não</button></div>';
       var perf = o.ok === o.n;
       return head('Em busca da chave do Castelo · Reino ' + o.w, perf ? 'Chave dourada conquistada!' : 'Chave do castelo conquistada!') +
         '<div class="keywin' + (perf ? ' gold' : '') + '">' + '<svg aria-hidden="true" width="110" height="110" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="12" r="4"/><circle cx="7.5" cy="12" r="1.4" fill="currentColor"/><path d="M11.5 12H21M17.5 12v3.5M20.5 12v2.5"/></svg>' + '</div>' +

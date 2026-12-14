@@ -60,7 +60,7 @@ Em `config.js`, `NOTA_CORTE_CASTELO: 3` exige 3 acertos nas 4 etapas. Quando o A
 
 ## Em busca da chave do Castelo e pontos
 
-Antes de cada castelo há a fase **Em busca da chave do Castelo**: 5 questões de revisão sobre os equívocos acumulados até aquele reino (os mais frequentes primeiro; só questões de reinos já percorridos). Se faltarem equívocos, completa com questões do próprio reino. Ao concluí-la, a pessoa recebe a chave que abre o castelo. Equívoco acertado nessa fase é considerado superado e sai da fila; errar de novo o traz de volta.
+Antes de cada castelo há a fase **Em busca da chave do Castelo**: 5 questões de revisão sobre os equívocos acumulados até aquele reino (os mais frequentes primeiro; só questões de reinos já percorridos). Se faltarem equívocos, completa com questões do próprio reino. Com pelo menos 4 acertos (ajustável em `config.js`, `ACERTOS_CHAVE`), a pessoa recebe a chave que abre o castelo; com menos, pode repetir quantas vezes precisar, e cada tentativa traz questões diferentes sempre que o banco permite. Equívoco acertado nessa fase é considerado superado e sai da fila; errar de novo o traz de volta.
 
 **Pontos:** 10 por questão certa (fases e busca pela chave) e 25 por etapa certa no castelo, somados quando o castelo é vencido. Acertar todas as 5 dá a chave dourada, que dobra os pontos do castelo. **Os pontos não mudam a aprovação**: o castelo continua exigindo a nota de corte de `config.js`.
 

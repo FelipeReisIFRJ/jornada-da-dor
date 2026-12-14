@@ -11,6 +11,8 @@
 window.JORNADA_CONFIG = {
   LOG_URL: '',
   NOTA_CORTE_CASTELO: 3,
+  // Acertos mínimos (de 5) na fase "Em busca da chave do Castelo" para receber a chave. Pode repetir até conseguir.
+  ACERTOS_CHAVE: 4,
   CONSENTIMENTO: {
     titulo: 'Participação no estudo piloto',
     texto: 'Este jogo faz parte de um estudo piloto. Se você aceitar, suas respostas serão enviadas de forma anônima (sem nome, e-mail ou dado que identifique você) para analisarmos a qualidade das questões. Você pode jogar normalmente mesmo sem aceitar.',

@@ -264,3 +264,5 @@ body.on-title .top, body.on-title .foot { display: none; }
 .keywin svg { filter: drop-shadow(0 6px 6px rgba(0, 0, 0, 0.25)); transform: rotate(-30deg); }
 .keywin.gold { color: #D99A14; }
 .keywin.gold svg { filter: drop-shadow(0 0 14px rgba(255, 200, 60, 0.9)); }
+.keywin.miss { color: #B9B2A2; }
+.keywin.miss svg { transform: rotate(-30deg); filter: none; }
