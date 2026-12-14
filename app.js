@@ -152,8 +152,8 @@
   var INTRO = [
     { t: 'Uma jornada pelos conteúdos de dor', x: 'Cinco reinos percorrem os grandes temas: natureza da dor, avaliação, manejo e condições clínicas. Não é prova: seus erros mostram o que vale estudar.', v: 'map' },
     { t: 'Domine cada fase', x: 'Cada fase é um objetivo de aprendizagem. Acerte 2 questões seguidas para dominá-la e seguir pela trilha.', v: 'trail' },
-    { t: 'Errar faz parte do caminho', x: 'Cada erro vem com uma explicação. Depois de 2 erros na mesma fase, você passa pela estação de estudo. Seus equívocos voltam na fase bônus antes de cada castelo.', v: 'study' },
-    { t: 'Vença o castelo e siga viagem', x: 'Cada reino termina num caso clínico em 4 etapas. Acerte ' + CUT + ' para liberar o próximo reino. Gabaritar a fase bônus antes dele dobra os pontos do castelo.', v: 'castle' }
+    { t: 'Errar faz parte do caminho', x: 'Cada erro vem com uma explicação. Depois de 2 erros na mesma fase, você passa pela estação de estudo. Seus equívocos voltam antes de cada castelo, na busca pela chave.', v: 'study' },
+    { t: 'Vença o castelo e siga viagem', x: 'Cada reino termina num caso clínico em 4 etapas. Acerte ' + CUT + ' para liberar o próximo reino. Para entrar, encontre antes a chave do castelo; acertando tudo, ela vira dourada e dobra os pontos.', v: 'castle' }
   ];
   function introVisual(v) {
     if (v === 'map') return '<img src="img/mapa.jpg" alt="Mapa com os cinco reinos-ilha ligados por pontes">';
@@ -253,20 +253,20 @@
   function renderWorld() {
     var w = WBY[S.w], n = w.ph.length, cur = curIndex(w), c = CAS[w.id], rows = [];
     var B = (S.bonus || {})[w.id], m2 = mult(w.id);
-    var STAR = '<svg aria-hidden="true" width="40" height="40" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17l-5.9 3.3 1.3-6.5L2.5 9.3l6.6-.8z"/></svg>';
+    var STAR = '<svg aria-hidden="true" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="12" r="4"/><circle cx="7.5" cy="12" r="1.4" fill="currentColor"/><path d="M11.5 12H21M17.5 12v3.5M20.5 12v2.5"/></svg>';
     var CAST = '<svg aria-hidden="true" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 21V9h3V6h2v3h2V4h2v5h2V6h2v3h3v12z"/><path d="M10 21v-4a2 2 0 0 1 4 0v4"/></svg>';
     for (var i = 0; i <= n + 1; i++) {
       var isB = i === n, isC = i === n + 1, done = i < cur, now = i === cur, locked = i > cur;
       var p = (isB || isC) ? null : lp(w.ph[i].lo);
-      var name = isC ? 'Castelo · ' + w.boss : isB ? 'Fase bônus · Revisão' : w.ph[i].name;
+      var name = isC ? 'Castelo · ' + w.boss : isB ? 'Em busca da chave do Castelo' : w.ph[i].name;
       var dis = locked || done;
-      var stt = done ? (isC ? 'derrotado' : isB ? (B && B.perfect ? 'perfeita · castelo vale pontos em dobro' : 'concluída · ' + (B ? B.ok + ' de ' + B.n : '')) : 'dominada') : locked ? 'bloqueada' : 'disponível';
+      var stt = done ? (isC ? 'derrotado' : isB ? (B && B.perfect ? 'chave dourada conquistada · castelo vale pontos em dobro' : 'chave conquistada' + (B ? ' · ' + B.ok + ' de ' + B.n : '')) : 'dominada') : locked ? (isC && cur === n ? 'trancado: falta a chave' : 'bloqueada') : 'disponível';
       var sub = now && p && p.st > 0 ? 'acertos seguidos: ' + p.st + '/2'
-        : now && isB ? '5 questões sobre seus equívocos. Acerte todas e o castelo vale pontos em dobro.'
-        : now && isC ? 'Caso clínico em 4 etapas · mito: ' + c.myth + (m2 > 1 ? ' · pontos em dobro' : '') : stt;
+        : now && isB ? '5 questões sobre seus equívocos. Conclua para receber a chave do castelo; acerte todas e ganhe a chave dourada (pontos em dobro).'
+        : now && isC ? 'Chave na mão · caso clínico em 4 etapas · mito: ' + c.myth + (m2 > 1 ? ' · pontos em dobro' : '') : stt;
       var act = isC ? 'castle' : isB ? 'bonus' : 'phase';
       rows.push('<li class="nrow ' + (i % 2 ? 'r' : 'l') + (now ? ' now' : '') + (done ? ' done' : '') + (locked ? ' lk' : '') + (isB ? ' bonus' : '') + '">' +
-        '<button class="node' + (isC ? ' castle' : '') + (isB ? ' bn' : '') + '" data-act="' + act + '" data-a="' + (isC || isB ? '' : w.ph[i].lo) + '"' + (dis ? ' disabled' : '') + ' aria-label="' + esc((isC ? 'Castelo ' + w.boss : isB ? 'Fase bônus de revisão' : 'Fase ' + w.ph[i].lo + ' ' + name) + ', ' + stt) + '" style="--wc:' + w.dk + '">' +
+        '<button class="node' + (isC ? ' castle' : '') + (isB ? ' bn' : '') + '" data-act="' + act + '" data-a="' + (isC || isB ? '' : w.ph[i].lo) + '"' + (dis ? ' disabled' : '') + ' aria-label="' + esc((isC ? 'Castelo ' + w.boss : isB ? 'Em busca da chave do Castelo' : 'Fase ' + w.ph[i].lo + ' ' + name) + ', ' + stt) + '" style="--wc:' + w.dk + '">' +
         (isC ? CAST : isB ? STAR : esc(w.ph[i].lo)) + (isC && m2 > 1 ? '<span class="x2">×2</span>' : '') + '</button>' +
         '<span class="ntext"><span class="nname">' + esc(name) + '</span><span class="nst">' + esc(sub) + '</span></span>' +
         (now ? '<img class="navatar" src="img/neurinho.svg" alt="" aria-hidden="true">' : '') + '</li>');
@@ -318,7 +318,7 @@
     if (o.kind === 'r') {
       var c2 = CAS[S.w], pass = o.score >= CUT;
       return head('Resultado do castelo', pass ? c2.boss + ' derrotado!' : c2.boss + ' resistiu desta vez') +
-        '<p class="lead">Você acertou ' + o.score + ' de 4 etapas. ' + (pass ? 'O mito "' + esc(c2.myth) + '" caiu. Você ganha ' + (o.score * PC * mult(S.w)) + ' pontos' + (mult(S.w) > 1 ? ' (em dobro, pelo bônus perfeito)' : '') + '.' : 'Para vencer o castelo são necessárias ' + CUT + ' de 4.') + '</p>' +
+        '<p class="lead">Você acertou ' + o.score + ' de 4 etapas. ' + (pass ? 'O mito "' + esc(c2.myth) + '" caiu. Você ganha ' + (o.score * PC * mult(S.w)) + ' pontos' + (mult(S.w) > 1 ? ' (em dobro, pela chave dourada)' : '') + '.' : 'Para vencer o castelo são necessárias ' + CUT + ' de 4.') + '</p>' +
         '<button class="btn dark" data-act="result">' + (pass ? 'Ver meu relatório do reino' : 'Ver meu relatório e tentar de novo') + '</button>';
     }
     if (o.kind === 'rep') {
@@ -353,17 +353,18 @@
     if (o.kind === 'intro') return introHTML(o);
     if (o.kind === 'bn') {
       var it = o.items[o.i], rq = QBY[it.qid], rok = o.picked === rq.k;
-      var rst = !o.picked ? '' : (rok ? (it.tag ? 'Equívoco superado: ' + reading(it.tag).d + '. ' : '') + '+' + PQ + ' pontos. ' : 'Este equívoco volta numa próxima fase bônus. ') + 'Acertos no bônus: ' + o.ok + ' de ' + (o.i + 1) + '.';
-      return head('Fase bônus · Reino ' + o.w + ' · ' + (o.i + 1) + ' de ' + o.items.length, o.i === 0 && !o.picked ? 'Revisão antes do castelo' : 'Questão de revisão') +
-        (o.i === 0 && !o.picked ? '<p class="bnote">' + (o.nT ? 'Estas questões voltam aos equívocos em que você caiu até aqui.' : 'Você não acumulou equívocos: estas questões são do próprio reino.') + ' Acerte as ' + o.items.length + ' e os pontos do castelo dobram. A aprovação no castelo não muda.</p>' : '') +
+      var rst = !o.picked ? '' : (rok ? (it.tag ? 'Equívoco superado: ' + reading(it.tag).d + '. ' : '') + '+' + PQ + ' pontos. ' : 'Este equívoco volta na próxima busca pela chave. ') + 'Acertos: ' + o.ok + ' de ' + (o.i + 1) + '.';
+      return head('Em busca da chave do Castelo · Reino ' + o.w + ' · ' + (o.i + 1) + ' de ' + o.items.length, o.i === 0 && !o.picked ? 'A chave do castelo está por aqui' : 'Questão de revisão') +
+        (o.i === 0 && !o.picked ? '<p class="bnote">' + (o.nT ? 'Responda às ' + o.items.length + ' questões sobre os equívocos em que você caiu até aqui.' : 'Você não acumulou equívocos: estas ' + o.items.length + ' questões são do próprio reino.') + ' Ao final, você recebe a chave do castelo. Acerte todas e ela vira a chave dourada: os pontos do castelo dobram. A aprovação no castelo não muda.</p>' : '') +
         (rq.c ? '<p class="case">' + esc(rq.c) + '</p>' : '') + '<p class="stem" data-q="' + esc(rq.i) + '">' + esc(rq.s) + '</p>' + opts(rq.o, rq.k, o.picked) +
-        feedback(rq.k, o.picked, rq.w, rq.x, rst, o.i + 1 < o.items.length ? 'Próxima questão' : 'Ver resultado do bônus', rq.r);
+        feedback(rq.k, o.picked, rq.w, rq.x, rst, o.i + 1 < o.items.length ? 'Próxima questão' : 'Pegar a chave', rq.r);
     }
     if (o.kind === 'bnend') {
       var perf = o.ok === o.n;
-      return head('Fase bônus · Reino ' + o.w, perf ? 'Bônus conquistado! Castelo em dobro' : 'Bônus concluído') +
-        '<p class="lead">Você acertou ' + o.ok + ' de ' + o.n + '. ' + (perf ? 'Cada etapa certa no castelo vai valer ' + (PC * 2) + ' pontos em vez de ' + PC + '.' : 'O castelo vale os pontos normais (' + PC + ' por etapa). Os equívocos que você errou voltam na próxima fase bônus.') + '</p>' +
-        '<button class="btn dark" data-act="close">Seguir para o castelo</button>';
+      return head('Em busca da chave do Castelo · Reino ' + o.w, perf ? 'Chave dourada conquistada!' : 'Chave do castelo conquistada!') +
+        '<div class="keywin' + (perf ? ' gold' : '') + '">' + '<svg aria-hidden="true" width="110" height="110" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="12" r="4"/><circle cx="7.5" cy="12" r="1.4" fill="currentColor"/><path d="M11.5 12H21M17.5 12v3.5M20.5 12v2.5"/></svg>' + '</div>' +
+        '<p class="lead">Você acertou ' + o.ok + ' de ' + o.n + '. O castelo de ' + esc(CAS[o.w].boss) + ' está destrancado. ' + (perf ? 'Com a chave dourada, cada etapa certa no castelo vale ' + (PC * 2) + ' pontos em vez de ' + PC + '.' : 'O castelo vale os pontos normais (' + PC + ' por etapa). Os equívocos que você errou voltam na próxima busca pela chave.') + '</p>' +
+        '<div class="row"><button class="btn dark" data-act="castle">Usar a chave e entrar no castelo</button><button class="btn ghost dark" data-act="close">Agora não</button></div>';
     }
     if (o.kind === 'credits') {
       return head('Créditos', 'Jornada da Dor') +
