@@ -196,7 +196,7 @@
         '<button class="startbtn" data-act="start">' + (hasProgress() ? '▶ Continuar jornada' : '▶ Iniciar') + '</button>' +
         '<button class="linkbtn" data-act="credits">Créditos</button>' +
       '</div>' +
-      '<p class="tcred">Prof. Felipe Reis, PhD · Pesquisa em Dor</p><p class="tver">Versão piloto</p></section>';
+      '<p class="tcred">Prof. Felipe Reis, PhD · Pesquisa em Dor</p><p class="tver">Versão piloto · www.pesquisaemdor.com.br · uso livre, sem fins comerciais</p></section>';
   }
 
   /* ---------- mapa geral ---------- */
@@ -378,14 +378,19 @@
     }
     if (o.kind === 'credits') {
       return head('Créditos', 'Jornada da Dor') +
-        '<div class="credits"><p class="cr-r">Criação, conteúdo e coordenação</p><p class="cr-n">Prof. Felipe Reis, PhD</p><p class="cr-g">Pesquisa em Dor</p></div>' +
+        '<div class="credits"><p class="cr-r">Criação, conteúdo e coordenação</p><p class="cr-n">Prof. Felipe Reis, PhD</p><p class="cr-g">Pesquisa em Dor</p><p class="cr-s"><a href="https://www.pesquisaemdor.com.br" target="_blank" rel="noopener">www.pesquisaemdor.com.br</a></p></div>' +
+        '<div class="legal"><p><b>Licenças.</b> Conteúdo (questões, casos, textos e imagens): <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.pt-br" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>. Código: <a href="https://polyformproject.org/licenses/noncommercial/1.0.0" target="_blank" rel="noopener">PolyForm Noncommercial 1.0.0</a>. Uso livre, sem fins comerciais.</p>' +
+        '<p>Elaborado com base no currículo de dor da IASP para fisioterapia; não afiliado nem endossado pela IASP.</p>' +
+        '<p>Material educacional para formação profissional. Não substitui o julgamento clínico nem orientação individual a pacientes.</p></div>' + '<p class="small">© 2026 Prof. Felipe Reis, PhD · Pesquisa em Dor.</p>' +
         '<p class="small">Versão ' + esc(D.version) + ' · ' + D.Q.length + ' questões · ' + D.CAS.length + ' casos clínicos progressivos. Conteúdo em revisão clínica.</p>' +
         '<button class="btn dark" data-act="close">Fechar</button>';
     }
     if (o.kind === 'about') {
       return head('Sobre', 'Jornada da Dor') + '<p class="lead">Jogo sério para formação de estudantes e fisioterapeutas nos conteúdos do currículo de dor para fisioterapia (domínios: natureza da dor, avaliação, manejo e condições clínicas).</p>' +
         '<p>Cada fase corresponde a um objetivo de aprendizagem. Você domina a fase com 2 acertos seguidos. Os erros não tiram pontos: eles identificam equívocos e indicam leituras. Ao fim de cada reino, um caso clínico em 4 etapas (o castelo) libera o próximo.</p>' +
-        '<p class="small">Versão ' + esc(D.version) + ' · ' + D.Q.length + ' questões · conteúdo em revisão clínica. O progresso fica salvo apenas neste navegador.</p><button class="btn dark" data-act="close">Fechar</button>';
+        '<p class="small">Versão ' + esc(D.version) + ' · ' + D.Q.length + ' questões · conteúdo em revisão clínica. O progresso fica salvo apenas neste navegador.</p>' + '<div class="legal"><p><b>Licenças.</b> Conteúdo (questões, casos, textos e imagens): <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.pt-br" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>. Código: <a href="https://polyformproject.org/licenses/noncommercial/1.0.0" target="_blank" rel="noopener">PolyForm Noncommercial 1.0.0</a>. Uso livre, sem fins comerciais.</p>' +
+        '<p>Elaborado com base no currículo de dor da IASP para fisioterapia; não afiliado nem endossado pela IASP.</p>' +
+        '<p>Material educacional para formação profissional. Não substitui o julgamento clínico nem orientação individual a pacientes.</p></div>' + '<div class="row"><button class="btn dark" data-act="close">Fechar</button><button class="btn ghost dark" data-act="credits">Créditos</button></div>';
     }
     if (o.kind === 'consent') {
       var C = CFG.CONSENTIMENTO || {};

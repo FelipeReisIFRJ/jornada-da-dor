@@ -76,6 +76,6 @@ for w in G['W']:
 if problemas:
     print('Corrija antes de publicar:'); print('\n'.join(' - ' + p for p in problemas)); sys.exit(1)
 G.update(Q=Q, RD=RD, CAS=list(CAS.values()), version='piloto-' + datetime.date.today().isoformat())
-(ROOT / 'data.js').write_text('/* Dados do jogo Jornada da Dor — gerado por ferramentas/gerar_dados.py a partir da planilha. */\nwindow.GAME_DATA=' +
+(ROOT / 'data.js').write_text('/* © 2026 Prof. Felipe Reis, PhD - Pesquisa em Dor (www.pesquisaemdor.com.br). Conteúdo sob CC BY-NC-SA 4.0 (ver LICENSE-CONTEUDO.md). */\n/* Dados do jogo Jornada da Dor — gerado por ferramentas/gerar_dados.py a partir da planilha. */\nwindow.GAME_DATA=' +
     json.dumps(G, ensure_ascii=False, separators=(',', ':')) + ';\nwindow.MAP_LAYOUT=' + LAYOUT + ';\n', encoding='utf-8')
 print(f'data.js atualizado: {len(Q)} questões, {len(RD)} equívocos, {len(CAS)} castelos.')

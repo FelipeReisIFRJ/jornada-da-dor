@@ -266,3 +266,9 @@ body.on-title .top, body.on-title .foot { display: none; }
 .keywin.gold svg { filter: drop-shadow(0 0 14px rgba(255, 200, 60, 0.9)); }
 .keywin.miss { color: #B9B2A2; }
 .keywin.miss svg { transform: rotate(-30deg); filter: none; }
+.foot p { margin: 0 0 4px; }
+.foot a { color: #FCE3A2; }
+.legal { margin: 0 0 12px; padding: 12px 14px; border-radius: 12px; background: #F3EEE2; font-size: 13px; line-height: 19px; }
+.legal p { margin: 0 0 6px; }
+.legal a, .cr-s a { color: var(--navy); font-weight: 800; }
+.cr-s { margin-top: 4px !important; font-size: 14px; }

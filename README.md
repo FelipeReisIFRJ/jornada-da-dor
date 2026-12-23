@@ -102,5 +102,17 @@ As colunas batem com a aba `Analise_itens_piloto`.
 - [ ] Gabaritos das questões 107 e 131 confirmados
 - [ ] Angoff dos castelos e nota de corte em `config.js`
 - [ ] Piloto com alunos e análise de itens
-- [ ] Licença do conteúdo definida (por exemplo, CC BY-NC 4.0) e informada na página "Sobre" do jogo (em `app.js`)
-- [ ] Confirmação com a IASP sobre o uso do nome e do currículo
+- [x] Licenças definidas: conteúdo CC BY-NC-SA 4.0 e código PolyForm Noncommercial 1.0.0
+- [x] Aviso de não afiliação à IASP incluído no jogo
+- [ ] Confirmação com o NIT do IFRJ sobre a titularidade, se o jogo for produto institucional
+
+## Licença
+
+© 2026 Prof. Felipe Reis, PhD · Pesquisa em Dor (www.pesquisaemdor.com.br). Uso livre, sem fins comerciais.
+
+- **Conteúdo** (questões, explicações, casos clínicos, leituras, textos e imagens da pasta `img/`): [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.pt-br). Detalhes em `LICENSE-CONTEUDO.md`.
+- **Código** (`index.html`, `app.js`, `style.css`, `config.js`, `ferramentas/`): [PolyForm Noncommercial 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0). Texto completo em `LICENSE`.
+
+Elaborado com base no currículo de dor da IASP para fisioterapia; não afiliado nem endossado pela IASP.
+
+Material educacional para formação profissional. Não substitui o julgamento clínico nem orientação individual a pacientes.
