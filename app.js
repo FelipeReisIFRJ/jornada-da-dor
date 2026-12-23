@@ -194,9 +194,9 @@
         '<h1 id="ttl" class="logo"><span class="l1">Jornada</span><span class="l2">da Dor</span></h1>' +
         '<p class="ribbon"><span>Formação em dor para fisioterapia</span></p>' +
         '<button class="startbtn" data-act="start">' + (hasProgress() ? '▶ Continuar jornada' : '▶ Iniciar') + '</button>' +
-        '<button class="linkbtn" data-act="credits">Créditos</button>' +
+        '<div class="tlinks"><button class="linkbtn" data-act="credits">Créditos</button><span aria-hidden="true">·</span><button class="linkbtn" data-act="license">Licença</button></div>' +
       '</div>' +
-      '<p class="tcred">Prof. Felipe Reis, PhD · Pesquisa em Dor</p><p class="tver">Versão piloto · www.pesquisaemdor.com.br · uso livre, sem fins comerciais</p></section>';
+      '<div class="tfoot"><p class="tcred">Prof. Felipe Reis, PhD · Pesquisa em Dor</p><p class="tver">Versão piloto · www.pesquisaemdor.com.br · uso livre, sem fins comerciais</p></div></section>';
   }
 
   /* ---------- mapa geral ---------- */
@@ -346,6 +346,7 @@
         '<button class="btn ghost dark" data-act="intro">Como jogar</button>' +
         '<button class="btn ghost dark" data-act="about">Sobre o jogo</button>' +
         '<button class="btn ghost dark" data-act="credits">Créditos</button>' +
+        '<button class="btn ghost dark" data-act="license">Licença</button>' +
         '<button class="btn ghost dark" data-act="export">Baixar minhas respostas (CSV)</button>' +
         (CFG.LOG_URL ? '<button class="btn ghost dark" data-act="consent">Participação no estudo: ' + (read(CONSKEY) === 'sim' ? 'aceita' : 'não aceita') + '</button>' : '') +
         '<button class="btn ghost dark danger" data-act="askreset">Recomeçar do zero</button>' +
@@ -376,6 +377,16 @@
         '<p class="lead">Você acertou ' + o.ok + ' de ' + o.n + '. O castelo de ' + esc(CAS[o.w].boss) + ' está destrancado. ' + (perf ? 'Com a chave dourada, cada etapa certa no castelo vale ' + (PC * 2) + ' pontos em vez de ' + PC + '.' : 'O castelo vale os pontos normais (' + PC + ' por etapa). Os equívocos que você errou voltam na próxima busca pela chave.') + '</p>' +
         '<div class="row"><button class="btn dark" data-act="castle">Usar a chave e entrar no castelo</button><button class="btn ghost dark" data-act="close">Agora não</button></div>';
     }
+    if (o.kind === 'license') {
+      return head('Licença', 'Uso livre, sem fins comerciais') +
+        '<p class="lead">A Jornada da Dor pode ser usada, copiada e adaptada gratuitamente para ensino, pesquisa e uso pessoal. Não pode ser usada para fins comerciais.</p>' +
+        '<div class="lic"><p class="lic-t">Conteúdo</p><p>Questões, explicações, casos clínicos, leituras, textos e imagens.</p><p class="lic-n"><a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.pt-br" target="_blank" rel="noopener">Creative Commons CC BY-NC-SA 4.0</a></p>' +
+        '<ul><li><b>Atribuição:</b> dê o crédito ao Prof. Felipe Reis, PhD · Pesquisa em Dor.</li><li><b>Não comercial:</b> sem venda de cursos, apostilas ou aplicativos com este conteúdo.</li><li><b>Compartilha igual:</b> adaptações saem com a mesma licença.</li></ul></div>' +
+        '<div class="lic"><p class="lic-t">Código</p><p>Programação do jogo (páginas, regras e ferramentas).</p><p class="lic-n"><a href="https://polyformproject.org/licenses/noncommercial/1.0.0" target="_blank" rel="noopener">PolyForm Noncommercial 1.0.0</a></p>' +
+        '<ul><li>Uso livre para fins não comerciais, inclusive por instituições de ensino, pesquisa e saúde pública.</li><li>Quem redistribuir deve manter o aviso de direitos autorais e o link da licença.</li></ul></div>' +
+        '<div class="legal"><p>© 2026 Prof. Felipe Reis, PhD · Pesquisa em Dor (<a href="https://www.pesquisaemdor.com.br" target="_blank" rel="noopener">www.pesquisaemdor.com.br</a>).</p><p>Elaborado com base no currículo de dor da IASP para fisioterapia; não afiliado nem endossado pela IASP.</p><p>Material educacional para formação profissional. Não substitui o julgamento clínico nem orientação individual a pacientes.</p><p class="small">Este resumo não substitui os textos legais, disponíveis nos links acima e no código-fonte: <a href="https://github.com/FelipeReisIFRJ/jornada-da-dor" target="_blank" rel="noopener">github.com/FelipeReisIFRJ/jornada-da-dor</a>.</p></div>' +
+        '<div class="row"><button class="btn dark" data-act="close">Fechar</button><button class="btn ghost dark" data-act="credits">Créditos</button></div>';
+    }
     if (o.kind === 'credits') {
       return head('Créditos', 'Jornada da Dor') +
         '<div class="credits"><p class="cr-r">Criação, conteúdo e coordenação</p><p class="cr-n">Prof. Felipe Reis, PhD</p><p class="cr-g">Pesquisa em Dor</p><p class="cr-s"><a href="https://www.pesquisaemdor.com.br" target="_blank" rel="noopener">www.pesquisaemdor.com.br</a></p></div>' +
@@ -383,7 +394,7 @@
         '<p>Elaborado com base no currículo de dor da IASP para fisioterapia; não afiliado nem endossado pela IASP.</p>' +
         '<p>Material educacional para formação profissional. Não substitui o julgamento clínico nem orientação individual a pacientes.</p></div>' + '<p class="small">© 2026 Prof. Felipe Reis, PhD · Pesquisa em Dor.</p>' +
         '<p class="small">Versão ' + esc(D.version) + ' · ' + D.Q.length + ' questões · ' + D.CAS.length + ' casos clínicos progressivos. Conteúdo em revisão clínica.</p>' +
-        '<button class="btn dark" data-act="close">Fechar</button>';
+        '<div class="row"><button class="btn dark" data-act="close">Fechar</button><button class="btn ghost dark" data-act="license">Licença</button></div>';
     }
     if (o.kind === 'about') {
       return head('Sobre', 'Jornada da Dor') + '<p class="lead">Jogo sério para formação de estudantes e fisioterapeutas nos conteúdos do currículo de dor para fisioterapia (domínios: natureza da dor, avaliação, manejo e condições clínicas).</p>' +
@@ -449,6 +460,7 @@
       case 'geral': TITLE = false; set({ view: 'geral', open: null }); break;
       case 'start': TITLE = false; S.open = (CFG.LOG_URL && !read(CONSKEY)) ? { kind: 'consent' } : maybeIntro(); set({ view: S.view === 'mundo' ? 'mundo' : 'geral' }); log({ ev: 'iniciar' }); break;
       case 'credits': set({ open: { kind: 'credits' } }, true); break;
+      case 'license': set({ open: { kind: 'license' } }, true); break;
       case 'home': TITLE = true; set({ open: null }); break;
       case 'enter': set({ view: 'mundo', w: arg, open: null }); break;
       case 'phase': openPhase(arg); break;

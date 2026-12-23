@@ -272,3 +272,13 @@ body.on-title .top, body.on-title .foot { display: none; }
 .legal p { margin: 0 0 6px; }
 .legal a, .cr-s a { color: var(--navy); font-weight: 800; }
 .cr-s { margin-top: 4px !important; font-size: 14px; }
+.tlinks { display: flex; align-items: center; gap: 4px; margin-top: 16px; color: #FCE3A2; }
+.tlinks .linkbtn { margin-top: 0; }
+.lic { margin: 0 0 12px; padding: 12px 16px; border-radius: 12px; border: 2px solid var(--line); background: #fff; font-size: 14px; line-height: 20px; }
+.lic p { margin: 0 0 4px; }
+.lic ul { margin: 6px 0 0; padding-left: 20px; }
+.lic li { margin-bottom: 4px; }
+.lic-t { font-size: 12px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: #7A5000; }
+.lic-n a { font-family: 'Cinzel', serif; font-weight: 900; font-size: 17px; color: var(--navy); }
+.tfoot { position: absolute; z-index: 2; left: 0; right: 0; bottom: 12px; padding: 0 16px; display: flex; flex-direction: column; gap: 4px; text-align: center; }
+.tfoot .tcred, .tfoot .tver { position: static; }
